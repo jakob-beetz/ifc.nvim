@@ -1,0 +1,23 @@
+{
+  "name": "ifc-lsp",
+  "version": "0.1.0",
+  "description": "Language server for IFC STEP Part 21 files",
+  "type": "commonjs",
+  "main": "dist/src/server.js",
+  "bin": {
+    "ifc-lsp": "dist/src/server.js"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "npm run build && node --test dist/test/parser.test.js dist/test/schema.test.js dist/test/graph.test.js dist/test/server.test.js dist/test/docs.test.js",
+    "start": "node dist/src/server.js"
+  },
+  "dependencies": {
+    "vscode-languageserver": "^9.0.1",
+    "vscode-languageserver-textdocument": "^1.0.12"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0"
+  }
+}

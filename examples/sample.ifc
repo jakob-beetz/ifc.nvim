@@ -1,0 +1,21 @@
+ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('ViewDefinition [CoordinationView]'),'2;1');
+FILE_NAME('sample.ifc','2026-11-24T00:00:00',('ifc-lsp'),('ifc-lsp'),'ifc-lsp','ifc-lsp','');
+FILE_SCHEMA(('IFC4'));
+ENDSEC;
+DATA;
+/* Project with a building and a wall */
+#1 = IFCPROJECT('28hypXUBvBefc20SI8kfA$', $, 'Sample Project', $, $, $, $, $, $);
+#2 = IFCBUILDING($, $, 'Sample Building', $, $, $, $, $, $, $, $, $);
+#3 = IFCWALLSTANDARDCASE($, $, 'Sample Wall', $, $, $, $, $, .STANDARD.);
+#4 = IFCPRODUCTDEFINITIONSHAPE($, $, (#5));
+#5 = IFCSHAPEREPRESENTATION($, 'Body', 'SweptSolid', (#6));
+#6 = IFCAXIS2PLACEMENT3D(#7, $, $);
+#7 = IFCCARTESIANPOINT((0., 0., 0.));
+#8 = IFCDIRECTION((0., 1., 0.));
+#9 = IFCSIUNIT(*, .LENGTHUNIT., .MILLI., .METRE.);
+#10 = IFCSIUNIT(*, .AREAUNIT., $, .SQUARE_METRE.);
+#11 = IFCUNITASSIGNMENT((#9, #10));
+ENDSEC;
+END-ISO-10303-21;

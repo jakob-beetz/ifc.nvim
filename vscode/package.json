@@ -1,0 +1,91 @@
+{
+  "name": "ifc-lsp",
+  "displayName": "IFC-LSP",
+  "description": "Syntax highlighting, navigation and IntelliSense for IFC STEP Part 21 files (.ifc)",
+  "version": "0.4.3",
+  "publisher": "ifc-lsp",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:ifc",
+    "onCommand:ifc.showGraph",
+    "onCommand:ifc.showDocs"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "ifc.showGraph",
+        "title": "IFC: Instance graph visualization",
+        "category": "IFC"
+      },
+      {
+        "command": "ifc.showDocs",
+        "title": "IFC: Documentation"
+      }
+    ],
+    "languages": [
+      {
+        "id": "ifc",
+        "aliases": [
+          "IFC",
+          "IFC STEP",
+          "STEP"
+        ],
+        "extensions": [
+          ".ifc"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ifc",
+        "scopeName": "source.ifc",
+        "path": "./syntaxes/ifc.tmLanguage.json"
+      }
+    ]
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0",
+    "esbuild": "^0.24.0",
+    "@vscode/vsce": "^3.2.0"
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "bundle": "esbuild ../lsp/dist/src/server.js --bundle --platform=node --target=node18 --outfile=server/server.js --external:vscode",
+    "copy-schema": "node -e \"const fs=require('fs');const path=require('path');const src='../lsp/schema';const dst='server/schema';fs.mkdirSync(dst,{recursive:true});for(const f of fs.readdirSync(src)){if(f.endsWith('.exp'))fs.copyFileSync(path.join(src,f),path.join(dst,f));}\"",
+    "vscode:prepublish": "npm run bundle && npm run copy-schema",
+    "package": "vsce package",
+    "install-vsix": "code --install-extension ifc-lsp-0.4.0.vsix"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jakob-beetz/ifc.nvim.git"
+  },
+  "keywords": [
+    "ifc",
+    "step",
+    "part21",
+    "bsi",
+    "building"
+  ],
+  "author": {
+    "name": "Jakob Beetz",
+    "email": ""
+  },
+  "homepage": "https://github.com/jakob-beetz/ifc.nvim",
+  "bugs": {
+    "url": "https://github.com/jakob-beetz/ifc.nvim/issues"
+  }
+}

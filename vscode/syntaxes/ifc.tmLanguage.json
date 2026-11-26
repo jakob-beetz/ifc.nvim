@@ -1,0 +1,60 @@
+{
+  "name": "IFC STEP Part 21",
+  "scopeName": "source.ifc",
+  "patterns": [
+    {
+      "name": "comment.block.ifc",
+      "match": "/\\*[\\s\\S]*?\\*/"
+    },
+    {
+      "name": "string.quoted.single.ifc",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "string.quoted.single.ifc",
+          "match": "''"
+        }
+      ]
+    },
+    {
+      "name": "keyword.other.ifc",
+      "match": "\\b(ISO-10303-21|HEADER|DATA|ENDSEC|END-ISO-10303-21|FILE_DESCRIPTION|FILE_NAME|FILE_SCHEMA)\\b"
+    },
+    {
+      "match": "(#[0-9]+)\\s*=\\s*([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": {
+          "name": "constant.numeric.reference.ifc"
+        },
+        "2": {
+          "name": "entity.name.function.ifc"
+        }
+      }
+    },
+    {
+      "name": "constant.numeric.reference.ifc",
+      "match": "#[0-9]+"
+    },
+    {
+      "name": "constant.other.enum.ifc",
+      "match": "\\.[A-Za-z0-9_]+\\."
+    },
+    {
+      "name": "constant.numeric.ifc",
+      "match": "-?[0-9]+(\\.[0-9]*)?([Ee][+-]?[0-9]+)?"
+    },
+    {
+      "name": "keyword.operator.missing.ifc",
+      "match": "\\$"
+    },
+    {
+      "name": "keyword.operator.unspecified.ifc",
+      "match": "\\*"
+    },
+    {
+      "name": "keyword.other.entity.ifc",
+      "match": "\\bIFC[A-Z0-9_]+\\b"
+    }
+  ]
+}

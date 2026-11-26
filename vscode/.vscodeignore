@@ -1,0 +1,6 @@
+src/**
+.vscodeignore
+.gitignore
+*.ts
+*.map
+*.vsix
