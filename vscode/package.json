@@ -2,7 +2,7 @@
   "name": "ifc-lsp",
   "displayName": "IFC-LSP",
   "description": "Syntax highlighting, navigation and IntelliSense for IFC STEP Part 21 files (.ifc)",
-  "version": "0.4.3",
+  "version": "0.4.5",
   "publisher": "ifc-lsp",
   "license": "MIT",
   "engines": {
@@ -67,7 +67,7 @@
     "copy-schema": "node -e \"const fs=require('fs');const path=require('path');const src='../lsp/schema';const dst='server/schema';fs.mkdirSync(dst,{recursive:true});for(const f of fs.readdirSync(src)){if(f.endsWith('.exp'))fs.copyFileSync(path.join(src,f),path.join(dst,f));}\"",
     "vscode:prepublish": "npm run bundle && npm run copy-schema",
     "package": "vsce package",
-    "install-vsix": "code --install-extension ifc-lsp-0.4.0.vsix"
+    "install-vsix": "code --install-extension ifc-lsp-0.4.5.vsix"
   },
   "repository": {
     "type": "git",

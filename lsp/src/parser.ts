@@ -134,6 +134,27 @@ export function positionToOffset(text: string, pos: Position): number {
 }
 
 /**
+ * Offset → Position converter backed by a line-start table, so parsing stays
+ * O(n) instead of rescanning the document for every entity and argument.
+ */
+function linePositioner(text: string): (offset: number) => Position {
+  const starts = [0];
+  for (let i = text.indexOf('\n'); i !== -1; i = text.indexOf('\n', i + 1)) {
+    starts.push(i + 1);
+  }
+  return (offset: number) => {
+    let lo = 0;
+    let hi = starts.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (starts[mid] <= offset) lo = mid;
+      else hi = mid - 1;
+    }
+    return { line: lo, character: offset - starts[lo] };
+  };
+}
+
+/**
  * Scan the argument text of a parenthesized entity (text between the outer parens)
  * and return the raw top-level argument texts plus their start positions.
  * Returns null if the paren structure is unbalanced.
@@ -141,7 +162,7 @@ export function positionToOffset(text: string, pos: Position): number {
 function splitArgs(
   argsText: string,
   argsStartOffset: number,
-  text: string,
+  positionAt: (offset: number) => Position,
 ): { args: string[]; argStarts: Position[] } | null {
   const args: string[] = [];
   const argStarts: Position[] = [];
@@ -173,7 +194,7 @@ function splitArgs(
       if (trimmed.length > 0) {
         const leadingWs = raw.length - raw.trimStart().length;
         args.push(trimmed);
-        argStarts.push(offsetToPosition(text, argsStartOffset + argStart + leadingWs));
+        argStarts.push(positionAt(argsStartOffset + argStart + leadingWs));
       }
       i++;
       argStart = i;
@@ -186,7 +207,7 @@ function splitArgs(
   if (trimmed.length > 0) {
     const leadingWs = raw.length - raw.trimStart().length;
     args.push(trimmed);
-    argStarts.push(offsetToPosition(text, argsStartOffset + argStart + leadingWs));
+    argStarts.push(positionAt(argsStartOffset + argStart + leadingWs));
   }
   return { args, argStarts };
 }
@@ -229,6 +250,7 @@ export function parseDocument(text: string): IfcDocument {
   // Strip a leading UTF-8 BOM
   if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
   const scanner = new Scanner(text);
+  const positionAt = linePositioner(text);
   const entities: IfcEntity[] = [];
   const header: IfcEntity[] = [];
   const errors: { position: Position; message: string }[] = [];
@@ -279,7 +301,7 @@ export function parseDocument(text: string): IfcDocument {
         errors.push({ position: startPos, message: 'Unbalanced parentheses in entity' });
         return;
       }
-      const split = splitArgs(parsed.argsText, parsed.startOffset, text);
+      const split = splitArgs(parsed.argsText, parsed.startOffset, positionAt);
       if (split) { args = split.args; argStarts = split.argStarts; }
     }
 
@@ -294,7 +316,7 @@ export function parseDocument(text: string): IfcDocument {
       raw: text.slice(startOffset, endOffset),
       section: isHeader ? 'header' : 'data',
       start: startPos,
-      end: offsetToPosition(text, endOffset),
+      end: positionAt(endOffset),
     };
     if (isHeader) header.push(entity);
     else entities.push(entity);

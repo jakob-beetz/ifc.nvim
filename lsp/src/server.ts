@@ -96,16 +96,15 @@ function findRefAt(text: string, pos: Position): number | null {
   return null;
 }
 
-function findEntityAt(
-  text: string,
-  doc: ReturnType<typeof parseDocument>,
-  pos: Position,
-) {
-  const offset = positionToOffset(text, pos);
+function findEntityAt(doc: IfcDocument, pos: Position): IfcEntity | null {
+  // Positions compare lexicographically; no offset conversion needed, which
+  // keeps this O(entities) instead of O(entities × document lines).
   for (const e of doc.entities) {
-    const startOffset = positionToOffset(text, e.start);
-    const endOffset = positionToOffset(text, e.end);
-    if (offset >= startOffset && offset < endOffset) return e;
+    const startsBefore =
+      e.start.line < pos.line || (e.start.line === pos.line && e.start.character <= pos.character);
+    const endsAfter =
+      e.end.line > pos.line || (e.end.line === pos.line && e.end.character > pos.character);
+    if (startsBefore && endsAfter) return e;
   }
   return null;
 }
@@ -164,19 +163,18 @@ connection.onDocumentSymbol((params) => {
   return result;
 });
 
-/** Find which top-level argument contains the cursor offset (-1 if none). */
+/** Find which top-level argument contains the cursor position (-1 if none). */
 function findArgIndex(
-  text: string,
   entity: { args: string[]; argStarts: Position[]; end: Position },
-  offset: number,
+  pos: Position,
 ): number {
   for (let i = 0; i < entity.args.length; i++) {
-    const start = positionToOffset(text, entity.argStarts[i]);
-    const end =
-      i + 1 < entity.args.length
-        ? positionToOffset(text, entity.argStarts[i + 1])
-        : positionToOffset(text, entity.end);
-    if (offset >= start && offset < end) return i;
+    const start = entity.argStarts[i];
+    const end = i + 1 < entity.args.length ? entity.argStarts[i + 1] : entity.end;
+    const startsBefore =
+      start.line < pos.line || (start.line === pos.line && start.character <= pos.character);
+    const endsAfter = end.line > pos.line || (end.line === pos.line && end.character > pos.character);
+    if (startsBefore && endsAfter) return i;
   }
   return -1;
 }
@@ -235,21 +233,26 @@ function graphBlock(schema: SchemaIndex, doc: IfcDocument, ref: number | null): 
 }
 
 /**
- * Official-documentation block for a hover: the entity definition and, when the
- * cursor is on an attribute argument or reference, that attribute's description.
+ * Official-documentation sections for a hover: the attribute description (when
+ * the cursor is on an argument or reference) plus the source line, and the
+ * entity definition, which callers append last ("bottom of the popover").
  * Empty when no documentation is cached or reachable yet.
  */
-async function docsLines(schemaName: string, entityName: string, attribute: string | null): Promise<string[]> {
+async function docsSections(
+  schemaName: string,
+  entityName: string,
+  attribute: string | null,
+): Promise<{ lines: string[]; definition: string[] }> {
   const docs = await getDocs(schemaName, entityName);
-  if (!docs) return [];
-  const out: string[] = [];
-  if (docs.definition) out.push('', '**Definition**', '', docs.definition);
+  if (!docs) return { lines: [], definition: [] };
+  const lines: string[] = [];
   const attributeText = attribute ? docs.attributes[attribute] : undefined;
-  if (attributeText) out.push('', `**\`${attribute}\`**`, '', attributeText);
-  if (out.length > 0) {
-    out.push('', `**Source:** buildingSMART ${schemaName} documentation (CC BY-ND 4.0) — ${docs.url}`);
+  if (attributeText) lines.push('', `**\`${attribute}\`**`, '', attributeText);
+  if (attributeText || docs.definition) {
+    lines.push('', `**Source:** buildingSMART ${schemaName} documentation (CC BY-ND 4.0) — ${docs.url}`);
   }
-  return out;
+  const definition = docs.definition ? ['', '**Definition**', '', docs.definition] : [];
+  return { lines, definition };
 }
 
 connection.onHover(async (params) => {
@@ -274,10 +277,9 @@ connection.onHover(async (params) => {
       const argsPreview = shown.map((a) => annotateRefs(a, byRef)).join(', ');
       if (argsPreview) lines.push('', `\`${argsPreview}\`${target.args.length > 6 ? ' …' : ''}`);
       // Which attribute of the containing entity does this reference occupy?
-      const containing = findEntityAt(text, doc, params.position);
+      const containing = findEntityAt(doc, params.position);
       if (containing) {
-        const offset = positionToOffset(text, params.position);
-        const argIndex = findArgIndex(text, containing, offset);
+        const argIndex = findArgIndex(containing, params.position);
         if (argIndex >= 0) {
           const containingSchema = schema.get(containing.name);
           const attr = containingSchema?.attributes[argIndex];
@@ -287,20 +289,21 @@ connection.onHover(async (params) => {
           }
         }
       }
-      lines.push(...(await docsLines(schemaName, target.name, referencedAttribute)));
+      const docSections = await docsSections(schemaName, target.name, referencedAttribute);
+      lines.push(...docSections.lines);
       const gb = graphBlock(schema, doc, target.ref);
       if (gb) lines.push('', gb);
+      lines.push(...docSections.definition);
       return markdownHover(lines.join('\n'));
     }
     return markdownHover(`**\`#${ref}\`** — unresolved reference`);
   }
-  const entity = findEntityAt(text, doc, params.position);
+  const entity = findEntityAt(doc, params.position);
   if (entity) {
     const schemaEntity = schema.get(entity.name);
     const name = entity.ref !== null ? `#${entity.ref}: ${entity.name}` : entity.name;
     const lines = [`**\`${name}\`** (${schemaName})`];
-    const offset = positionToOffset(text, params.position);
-    const argIndex = findArgIndex(text, entity, offset);
+    const argIndex = findArgIndex(entity, params.position);
     let focusAttribute: string | null = null;
     if (schemaEntity) {
       lines.push('', formatSignature(schema, entity.name, argIndex) ?? `${entity.name}`);
@@ -313,9 +316,11 @@ connection.onHover(async (params) => {
     } else {
       lines.push('', `\`${entity.name}(${entity.args.length} arg${entity.args.length === 1 ? '' : 's'})\``);
     }
-    lines.push(...(await docsLines(schemaName, entity.name, focusAttribute)));
+    const docSections = await docsSections(schemaName, entity.name, focusAttribute);
+    lines.push(...docSections.lines);
     const gb = graphBlock(schema, doc, entity.ref);
     if (gb) lines.push('', gb);
+    lines.push(...docSections.definition);
     return markdownHover(lines.join('\n'));
   }
   return null;
@@ -468,7 +473,7 @@ connection.onRequest('ifc/entityGraph', (params: EntityGraphParams) => {
   const { schema } = getSchemaFor(params.textDocument.uri, doc);
   let rootRef: number | null = params.ref ?? null;
   if (rootRef === null && params.position) {
-    const at = findEntityAt(text, doc, params.position);
+    const at = findEntityAt(doc, params.position);
     rootRef = at ? at.ref : null;
   }
   if (rootRef === null) return null;
