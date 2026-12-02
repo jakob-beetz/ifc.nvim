@@ -4,7 +4,7 @@
 NeoVim and VS Code addon to navigate and author Industry Foundation Classes (IFC) instance files in the STEP Physical File Format (specific)
 
 
-https://github.com/user-attachments/assets/1db77e05-1f33-483a-971a-5eac7a4a28b1
+<video src="https://github.com/jakob-beetz/ifc.nvim/releases/download/demo-assets/ifc.nvim-vscode-mute.mp4" controls muted loop playsinline width="100%"></video>
 
 
 
@@ -12,6 +12,24 @@ Navigation, syntax highlighting and IntelliSense for **IFC STEP Part 21** files
 (`.ifc`, ISO 10303-21) — plus an editor-agnostic language server.
 
 
+
+### What you get in VS Code
+
+| Capability | Surface | How to use it |
+| ---------- | ------- | ------------- |
+| Filetype + syntax highlighting | editor | Automatic for `*.ifc` |
+| Hover signature (flattened attributes, focused argument) | editor hover | Hover an entity name or a `#n` reference |
+| Official buildingSMART definition on hover | editor hover | Same hover; first fetch may take a moment, then cached |
+| Entity-name completion | editor | Type after `=` |
+| Go to definition (`#n` → entity) | editor | `F12` / `Cmd`-click on a reference |
+| Find references, document highlight | editor | `Shift+F12`; occurrences highlight on cursor move |
+| Diagnostics (arity, abstract, unknown entity, unresolved `#n`) | Problems panel + squiggles | Automatic on open/edit |
+| Document outline | Explorer → Outline | One entry per `#n=ENTITY(...)` |
+| Instance graph panel (`IFC: Instance graph visualization`) | Panel beside editor | Command Palette (`Cmd+Shift+P`) → `IFC: Instance graph visualization`; live ASCII `#n` relation tree around the cursor entity |
+| Documentation panel (`IFC: Documentation`) | Panel beside editor | Command Palette → `IFC: Documentation`; hover content — signature, attribute count, instance graph — follows the cursor |
+
+The extension is a self-contained .vsix (server bundled with esbuild, schema
+included) — it installs and runs without the repository.
 
 
 
@@ -139,24 +157,6 @@ or, without the CLI, open VS Code and use **Extensions: Install from VSIX…**
 >
 > The extension is bundled (server + schema + client) into a single .vsix, so it
 > installs standalone — no repository checkout needed after install.
-
-### What you get in VS Code
-
-| Capability | Surface | How to use it |
-| ---------- | ------- | ------------- |
-| Filetype + syntax highlighting | editor | Automatic for `*.ifc` |
-| Hover signature (flattened attributes, focused argument) | editor hover | Hover an entity name or a `#n` reference |
-| Official buildingSMART definition on hover | editor hover | Same hover; first fetch may take a moment, then cached |
-| Entity-name completion | editor | Type after `=` |
-| Go to definition (`#n` → entity) | editor | `F12` / `Cmd`-click on a reference |
-| Find references, document highlight | editor | `Shift+F12`; occurrences highlight on cursor move |
-| Diagnostics (arity, abstract, unknown entity, unresolved `#n`) | Problems panel + squiggles | Automatic on open/edit |
-| Document outline | Explorer → Outline | One entry per `#n=ENTITY(...)` |
-| Instance graph panel (`IFC: Instance graph visualization`) | Panel beside editor | Command Palette (`Cmd+Shift+P`) → `IFC: Instance graph visualization`; live ASCII `#n` relation tree around the cursor entity |
-| Documentation panel (`IFC: Documentation`) | Panel beside editor | Command Palette → `IFC: Documentation`; hover content — signature, attribute count, instance graph — follows the cursor |
-
-The extension is a self-contained .vsix (server bundled with esbuild, schema
-included) — it installs and runs without the repository.
 
 ## Language server
 
