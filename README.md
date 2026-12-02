@@ -4,11 +4,7 @@
 NeoVim and VS Code addon to navigate and author Industry Foundation Classes (IFC) instance files in the STEP Physical File Format (specific)
 
 
-
-
 https://github.com/user-attachments/assets/fb28fc8b-2511-4580-b217-a41ac1df617c
-
-<video src="https://github.com/jakob-beetz/ifc.nvim/raw/main/img/demo.mp4" controls muted width="720"></video>
 
 
 Navigation, syntax highlighting and IntelliSense for **IFC STEP Part 21** files
@@ -260,7 +256,17 @@ npm test        # parser, schema, graph, server and docs tests (51 tests)
 └── examples/sample.ifc  # schema-correct example file
 ```
 
+## Support
+
+Please support [Dion](https://github.com/Moult) and [aothms](https://github.com/aothms), to continue their earth-shattering work.
+
+- [IfcOpenShell](https://github.com/IfcOpenShell/IfcOpenShell)
+- [BonsaiBIM](https://github.com/Bonsai-Blender/BonsaiBIM)
+
 ## License
 
 MIT. The vendored IFC schema is CC BY-ND 4.0 (buildingSMART International Limited) —
 see `lsp/schema/LICENSE.md`.
+
+Meant for education as an [OER](https://en.wikipedia.org/wiki/Open_educational_resources)
+![OER Logo](img/OER_Banner_CC0.png)
