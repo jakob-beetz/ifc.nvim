@@ -270,3 +270,23 @@ see `lsp/schema/LICENSE.md`.
 
 Meant for education as an [OER](https://en.wikipedia.org/wiki/Open_educational_resources)
 ![OER Logo](img/OER_Banner_CC0.png)
+
+## Inspiration and similar works
+
+Special shoutout to **[Alan Rynne](https://github.com/AlanRynne)** for his IFC syntax
+highlighting and developer tooling. His **IFC Syntax** extension has long been the
+go-to way to make `.ifc` files readable in VS Code, and his early IFC language-server
+work was an inspiration for this project.
+
+| Project | Editor / form | Notes |
+| --- | --- | --- |
+| [IFC Syntax](https://marketplace.visualstudio.com/items?itemName=alanrynne.ifc-syntax) ([source](https://github.com/AlanRynne/ifc-developer-tools/tree/main/packages/ifc-syntax-vscode)) | VS Code | Alan Rynne's IFC syntax highlighting, folding and developer tooling |
+| [ifc-syntax-server](https://github.com/AlanRynne/ifc-developer-tools/tree/main/packages/ifc-syntax-server) | LSP | Alan Rynne's early IFC language server |
+| [IFC-Language-Server](https://github.com/NepomukWolf/IFC-Language-Server) | LSP | Schema-aware diagnostics, navigation, hover and completion |
+| [tree-sitter-ifc](https://github.com/NepomukWolf/tree-sitter-ifc) | tree-sitter | Grammar for IFC STEP parsing and highlighting |
+| [IFC-Syntax-Definition](https://github.com/iwacky/IFC-Syntax-Definition) | Sublime Text | Syntax definition for IFC files |
+| [ifc-vim](https://github.com/Strike-F8/ifc-vim) / [vim-ifc](https://github.com/petrisch/vim-ifc) | Vim / Neovim | Vim syntax plugins for IFC |
+| [atom-ifc](https://github.com/mitevpi/atom-ifc) | Atom | Syntax highlighting for IFC |
+| [Notepad-plus-plus_Syntax](https://github.com/Teun1/Notepad-plus-plus_Syntax) | Notepad++ | IFC (plus Revit journal/notes) UDL definitions |
+| [pygments-step](https://github.com/AECVerge/pygments-step) | Pygments | Lexers for EXPRESS and STEP Part 21 |
+| [STEPcode](https://github.com/stepcode/stepcode) | Library/toolkit | Reference ISO 10303 implementation, EXPRESS → C++/Python |
