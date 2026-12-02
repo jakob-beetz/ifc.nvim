@@ -51,12 +51,26 @@ The extension has no settings of its own. The server honours:
 | --- | --- |
 | `IFC_SCHEMA_PATH` (env) | Force a specific `.exp` schema, bypassing the `FILE_SCHEMA` header lookup |
 
-## Build & install
+## Install
+
+Download the packaged extension from
+[Releases](https://github.com/jakob-beetz/ifc.nvim/releases/latest):
+
+```sh
+gh release download --repo jakob-beetz/ifc.nvim --pattern '*.vsix'
+code --install-extension ifc-lsp-0.4.5.vsix
+```
+
+Or download
+[`ifc-lsp-0.4.5.vsix`](https://github.com/jakob-beetz/ifc.nvim/releases/download/v0.4.5/ifc-lsp-0.4.5.vsix)
+and use **Extensions: Install from VSIX…** in VS Code.
+
+## Build from source
 
 ```sh
 cd ../lsp && npm install && npm run build     # build the server
 cd ../vscode && npm install && npm run compile && npm run package
-code --install-extension ifc-lsp-0.4.3.vsix
+code --install-extension ifc-lsp-0.4.5.vsix
 ```
 
 The `.vsix` is self-contained (server + schema bundled) — no repository

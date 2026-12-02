@@ -122,7 +122,21 @@ unresolved references) automatically.
 The VS Code extension lives in `vscode/`. It spawns the same language server the
 Neovim plugin uses.
 
-### 1. Build the language server
+### 1. Download the prebuilt extension (recommended)
+
+Grab the packaged `.vsix` from [Releases](https://github.com/jakob-beetz/ifc.nvim/releases/latest) — no repository checkout or build required:
+
+```sh
+gh release download --repo jakob-beetz/ifc.nvim --pattern '*.vsix'
+code --install-extension ifc-lsp-0.4.5.vsix
+```
+
+Or download [`ifc-lsp-0.4.5.vsix`](https://github.com/jakob-beetz/ifc.nvim/releases/download/v0.4.5/ifc-lsp-0.4.5.vsix)
+and use **Extensions: Install from VSIX…** in VS Code.
+
+### 2. Build from source
+
+#### 2.1 Build the language server
 
 ```sh
 cd ifc.nvim/lsp
@@ -130,7 +144,7 @@ npm install
 npm run build
 ```
 
-### 2. Build and package the extension
+#### 2.2 Build and package the extension
 
 ```sh
 cd ../vscode
@@ -138,7 +152,7 @@ npm install
 npm run package   # compiles the client, bundles the server, copies the schema, packages the vsix
 ```
 
-### 3. Build and install the .vsix
+#### 2.3 Install the .vsix
 
 ```sh
 cd vscode
