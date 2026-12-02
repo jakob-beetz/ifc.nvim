@@ -4,6 +4,10 @@
 NeoVim and VS Code addon to navigate and author Industry Foundation Classes (IFC) instance files in the STEP Physical File Format (specific)
 
 
+
+
+https://github.com/user-attachments/assets/fb28fc8b-2511-4580-b217-a41ac1df617c
+
 <video src="https://github.com/jakob-beetz/ifc.nvim/raw/main/img/demo.mp4" controls muted width="720"></video>
 
 
