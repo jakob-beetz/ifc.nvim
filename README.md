@@ -4,7 +4,7 @@
 NeoVim and VS Code addon to navigate and author Industry Foundation Classes (IFC) instance files in the STEP Physical File Format (specific)
 
 
-<video src="img/ifc.nvim-vscode-mute.mp4" controls muted loop playsinline width="100%"></video>
+<video src="https://github.com/jakob-beetz/ifc.nvim/releases/download/demo-assets/ifc.nvim-vscode-mute.mp4" controls muted loop playsinline width="100%"></video>
 
 
 
@@ -57,7 +57,7 @@ Navigation, syntax highlighting and IntelliSense for **IFC STEP Part 21** files
 ### 1. Build the language server
 
 ```sh
-git clone <this-repo> ifc.nvim
+git clone https://github.com/jakob-beetz/ifc.nvim.git ifc.nvim
 cd ifc.nvim/lsp
 npm install
 npm run build
@@ -69,7 +69,7 @@ With [lazy.nvim](https://github.com/folke/lazy.nvim):
 
 ```lua
 {
-  "jakob/ifc.nvim",   -- or the local path to the cloned repo
+  "jakob-beetz/ifc.nvim",
   ft = "ifc",
   config = function() require("ifc").setup() end,
 }
